@@ -1,32 +1,27 @@
 import React from 'react'
+import { FaHome } from 'react-icons/fa'
 import CardHeaderComponent from '../card/CardHeaderComponent'
-import { FaBriefcase, FaHome } from 'react-icons/fa'
+import { Card, CardBody, DetailGrid, DetailItem } from '../ui'
 
-const ContactDetails = ({userDetails}) => {
+const ContactDetails = ({ userDetails }) => {
     return (
-        <div className="card mb-6">
+        <Card>
             <CardHeaderComponent
-                title='Contact'
-                leftIcon={<FaHome />} />
-            <div className="card-content">
-                <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-2 '>
-                    <div className='form-control'>
-                        <label className='label'>Mobile</label>
-                        <label>{userDetails?.contactInfoDto?.mobileNumber ?? 'N/A'}</label>
-                    </div>
-
-                    <div className='form-control'>
-                        <label className='label'>Email</label>
-                        <label>{userDetails?.contactInfoDto?.email ?? 'N/A'}</label>
-                    </div>
-
-                    <div className='form-control'>
-                        <label className='label'>Address</label>
-                        <label>{userDetails?.contactInfoDto?.address ?? 'N/A'}</label>
-                    </div>
-                </div>
-            </div>
-        </div>
+                title="Contact"
+                leftIcon={<FaHome size={14} />}
+            />
+            <CardBody>
+                <DetailGrid>
+                    <DetailItem label="Mobile" value={userDetails?.contactInfoDto?.mobileNumber ?? 'N/A'} />
+                    <DetailItem label="Email" value={userDetails?.contactInfoDto?.email ?? 'N/A'} />
+                    <DetailItem
+                        label="Address"
+                        value={userDetails?.contactInfoDto?.address ?? 'N/A'}
+                        className="sm:col-span-2"
+                    />
+                </DetailGrid>
+            </CardBody>
+        </Card>
     )
 }
 

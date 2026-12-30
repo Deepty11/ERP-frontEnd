@@ -1,31 +1,23 @@
 import React from 'react'
-import CardHeaderComponent from '../card/CardHeaderComponent'
 import { MdContactEmergency } from 'react-icons/md'
+import CardHeaderComponent from '../card/CardHeaderComponent'
+import { Card, CardBody, DetailGrid, DetailItem } from '../ui'
 
 const EmergencyContactDetails = ({ userDetails }) => {
     return (
-        <div className="card mb-6">
+        <Card>
             <CardHeaderComponent
-                title='Emergency Contact'
-                leftIcon={<MdContactEmergency />} />
-            <div className="card-content">
-                <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-2 '>
-                    <div className='form-control'>
-                        <label className='label'>Name</label>
-                        <label>{userDetails?.emergencyContactInfoDto?.name ?? 'N/A'}</label>
-                    </div>
-                    <div className='form-control'>
-                        <label className='label'>Relationship</label>
-                        <label>{userDetails?.emergencyContactInfoDto?.relation ?? 'N/A'}</label>
-                    </div>
-
-                    <div className='form-control'>
-                        <label className='label'>Mobile</label>
-                        <label>{userDetails?.emergencyContactInfoDto?.mobileNumber ?? 'N/A'}</label>
-                    </div>
-                </div>
-            </div>
-        </div>
+                title="Emergency Contact"
+                leftIcon={<MdContactEmergency size={16} />}
+            />
+            <CardBody>
+                <DetailGrid>
+                    <DetailItem label="Name" value={userDetails?.emergencyContactInfoDto?.name ?? 'N/A'} />
+                    <DetailItem label="Relationship" value={userDetails?.emergencyContactInfoDto?.relation ?? 'N/A'} />
+                    <DetailItem label="Mobile" value={userDetails?.emergencyContactInfoDto?.mobileNumber ?? 'N/A'} />
+                </DetailGrid>
+            </CardBody>
+        </Card>
     )
 }
 

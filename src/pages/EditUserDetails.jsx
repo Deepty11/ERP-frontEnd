@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
+import { FaHome, FaUser } from 'react-icons/fa'
+import { MdContactEmergency } from 'react-icons/md'
+import { Dialog } from 'primereact/dialog'
 import JobProfileComponent from '../components/feature_components/JobProfileComponent'
 import ContactInfo from '../components/user_profile/ContactInfo'
 import EmergencyContactInfo from '../components/user_profile/EmergencyContactInfo'
@@ -10,14 +13,13 @@ import { initialContactInfoData, initialEmergencyContactInfoData, initialUserDat
 import userService from '../services/UserService'
 import FormButtonComponent from '../components/form_components/FormButtonComponent'
 import CardHeaderComponent from '../components/card/CardHeaderComponent'
-import { MdContactEmergency } from 'react-icons/md'
 import UserService from '../services/UserService'
 import { useHerobar } from '../components/HerobarProvider.jsx'
 import UploadPictureForm from '../components/user_profile/UploadPictureForm.jsx'
 import { convertToBase64 } from '../utils/FileUtils.js'
 import ProfileHeaderComponent from '../components/user_profile/ProfileHeaderComponent.jsx'
 import SpinnerComponent from '../components/common_components/SpinnerComponent.jsx'
-import { Dialog } from 'primereact/dialog'
+import { Card, CardBody, PageContainer } from '../components/ui'
 
 const EditUserDetails = () => {
     const [userDetails, setUserDetails] = useState(initialUserData)
@@ -57,7 +59,7 @@ const EditUserDetails = () => {
         saveUserDetails()
     }
 
-    const handleReset = (e) => {
+    const handleReset = () => {
         setNewUserDetails(userDetails)
         setNewContactDetails(userDetails?.contactInfoDto)
         setNewEmergencyContactInfoDto(userDetails?.emergencyContactInfoDto)
@@ -78,12 +80,11 @@ const EditUserDetails = () => {
         const { name, value } = e.target
 
         if (name == 'basicSalary' || name == 'compensation') {
-            
             const doubleValue = parseFloat(value)
             if (!isNaN(doubleValue)) {
                 setNewJobProfileDto({ ...newJobProfileDto, [name]: doubleValue })
             } else {
-                setNewJobProfileDto({ ...newJobProfileDto, [name]: "" })
+                setNewJobProfileDto({ ...newJobProfileDto, [name]: '' })
             }
         } else {
             setNewJobProfileDto({ ...newJobProfileDto, [name]: value })
@@ -99,7 +100,7 @@ const EditUserDetails = () => {
         updateHerobar('Edit User Details')
         getUserDetails()
 
-        return () => updateHerobar("", "", null)
+        return () => updateHerobar('', '', null)
     }, [])
 
     const getUserDetails = async () => {
@@ -127,16 +128,16 @@ const EditUserDetails = () => {
             const base64Data = await convertToBase64(file)
             const dto = {
                 fileName: file.name,
-                data: base64Data
+                data: base64Data,
             }
 
-            const response = await UserService.uploadProfilePicture(userId, dto)
+            await UserService.uploadProfilePicture(userId, dto)
             setDialogVisible(false)
             setLoading(true)
             getUserDetails()
         } catch (error) {
-            console.log("Error occured: " + error)
-            alert("Error in uploading file")
+            console.log('Error occured: ' + error)
+            alert('Error in uploading file')
         }
     }
 
@@ -145,70 +146,70 @@ const EditUserDetails = () => {
     }
 
     return (
-        <div>
-            <ToastContainer hideProgressBar={true} />
-            <section className='section main-section'>
-                <div className="card mb-6">
-                    <div className="card-content">
-                        <ProfileHeaderComponent
+        <PageContainer>
+            <Card>
+                <CardBody>
+                    <ProfileHeaderComponent
+                        userDetails={newUserDetails}
+                        handleAction={() => setDialogVisible(true)}
+                    />
+
+                    <Dialog
+                        header="Upload Picture"
+                        visible={isDialogVisible}
+                        onHide={() => setDialogVisible(false)}
+                    >
+                        <UploadPictureForm
+                            onCancel={() => setDialogVisible(false)}
+                            handleChange={handleFileChange}
+                            handleSubmit={handleUploadProfilePicture}
+                        />
+                    </Dialog>
+                </CardBody>
+            </Card>
+
+            <form onSubmit={handleSubmit} method="post" className="space-y-6">
+                <Card>
+                    <CardHeaderComponent title="Basic Information" leftIcon={<FaUser size={14} />} />
+                    <CardBody>
+                        <GeneralInfo
                             userDetails={newUserDetails}
-                            handleAction={(e) => setDialogVisible(true)}/>
+                            handleChange={handleGeneralInfoChange}
+                        />
+                    </CardBody>
+                </Card>
 
-                        <Dialog
-                            header="Upload Picture"
-                            visible={isDialogVisible}
-                            onHide={() => setDialogVisible(false)}>
-                            <UploadPictureForm
-                                onCancel={(e) => setDialogVisible(false)}
-                                handleChange={handleFileChange}
-                                handleSubmit={handleUploadProfilePicture} />
-                        </Dialog>
-                    </div>
-                </div>
+                <JobProfileComponent
+                    jobProfileDto={newJobProfileDto}
+                    handleChange={handleJobProfileChange}
+                />
 
-                <div>
-                    <form
-                        onSubmit={handleSubmit}
-                        method='post'>
-                        <div className='card mb-6'>
-                            <CardHeaderComponent title='Basic Information' />
-                            <div className='card-content'>
-                                <GeneralInfo
-                                    userDetails={newUserDetails}
-                                    handleChange={handleGeneralInfoChange} />
-                            </div>
-                        </div>
+                <Card>
+                    <CardHeaderComponent title="Contact Information" leftIcon={<FaHome size={14} />} />
+                    <CardBody>
+                        <ContactInfo
+                            contactInfoDto={newContactDetails}
+                            handleChange={handleContactInfoChange}
+                        />
+                    </CardBody>
+                </Card>
 
-                        <JobProfileComponent
-                            jobProfileDto={newJobProfileDto}
-                            handleChange={handleJobProfileChange} />
+                <Card>
+                    <CardHeaderComponent
+                        title="Emergency Contact"
+                        leftIcon={<MdContactEmergency size={16} />}
+                    />
+                    <CardBody>
+                        <EmergencyContactInfo
+                            emergencyContactInfoDto={newEmergencyContactInfoDto}
+                            handleChange={handleEmergencyContactChange}
+                        />
+                    </CardBody>
+                </Card>
 
-                        <div className='card mb-6'>
-                            <CardHeaderComponent title='Contact Information' />
-                            <div className='card-content'>
-                                <ContactInfo
-                                    contactInfoDto={newContactDetails}
-                                    handleChange={handleContactInfoChange} />
-                            </div>
-                        </div>
-
-                        <div className='card mb-6'>
-                            <CardHeaderComponent
-                                title='Emergency Contact'
-                                leftIcon={<MdContactEmergency />} />
-                            <div className='card-content'>
-                                <EmergencyContactInfo
-                                    emergencyContactInfoDto={newEmergencyContactInfoDto}
-                                    handleChange={handleEmergencyContactChange} />
-                            </div>
-                        </div>
-
-                        <FormButtonComponent
-                            handleReset={handleReset} />
-                    </form>
-                </div>
-            </section >
-        </div >
+                <FormButtonComponent handleReset={handleReset} />
+            </form>
+        </PageContainer>
     )
 }
 

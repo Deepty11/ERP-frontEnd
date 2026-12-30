@@ -1,19 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import designationService from '../services/DesignationService'
 import SpinnerComponent from '../components/common_components/SpinnerComponent'
-import {
-    Table,
-    TableContainer,
-    TableHead,
-    TableCell,
-    TableRow,
-    TableBody,
-    Paper
-} from '@mui/material'
 import EmptyViewComponent from '../components/common_components/EmptyViewComponent'
 import { useNavigate } from 'react-router'
 import { useHerobar } from '../components/HerobarProvider.jsx'
-import { toast } from 'react-toastify'
+import { Button, Card, CardBody, DataTable, PageContainer } from '../components/ui'
+import CardHeaderComponent from '../components/card/CardHeaderComponent'
 
 const DesignationList = () => {
     const [designations, setDesignations] = useState([])
@@ -21,7 +13,7 @@ const DesignationList = () => {
     const [error, setError] = useState(null)
     const navigate = useNavigate()
 
-    const {updateHerobar} = useHerobar()
+    const { updateHerobar } = useHerobar()
 
     useEffect(() => {
         updateHerobar('Designations')
@@ -31,75 +23,94 @@ const DesignationList = () => {
 
         getAllDesignations()
 
-        return () =>  updateHerobar("","",null)
-
+        return () => updateHerobar('', '', null)
     }, [designations])
 
     const getAllDesignations = () => {
-        designationService.getAllDesignations((designations) => {
-            console.log(designations)
-            setDesignations(designations)
-            setLoading(false)
-        }, (error) => {
-            setError(error)
-            setLoading(false)
-        })
+        designationService.getAllDesignations(
+            (designations) => {
+                console.log(designations)
+                setDesignations(designations)
+                setLoading(false)
+            },
+            (error) => {
+                setError(error)
+                setLoading(false)
+            }
+        )
     }
 
-    const tableContent = () => {
-        return <section className="section main-section">
-            <TableContainer component={Paper}>
-                <Table
-                    sx={{ minWidth: 650 }}
-                    size="small"
-                    aria-label="a dense table">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell align="left">#</TableCell>
-                            <TableCell align="left">Title</TableCell>
-                            <TableCell align="left">Action</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
+    const columns = [
+        {
+            key: 'index',
+            header: '#',
+            cellClassName: 'w-16 font-medium text-slate-500',
+            render: (_, index) => index + 1,
+        },
+        {
+            key: 'title',
+            header: 'Title',
+            cellClassName: 'font-medium text-slate-900',
+        },
+        {
+            key: 'actions',
+            header: 'Action',
+            align: 'right',
+            cellClassName: 'w-32',
+            render: (row) => (
+                <div className="flex justify-end">
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => navigate('/designation-details?id=' + row.id)}
+                    >
+                        View
+                    </Button>
+                </div>
+            ),
+        },
+    ]
 
-                        {designations.map((row, index) => (
-                            <TableRow
-                                key={row.id}
-                                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                            >
-                                <TableCell component="th" scope="row" style={{ 'width': '2rem' }}>{index + 1}</TableCell>
-                                <TableCell align="left">{row.title}</TableCell>
-                                <TableCell align="left" style={{ 'width': '8rem' }}>
-                                    <div className='button-container'>
-                                        <button
-                                            type='button'
-                                            className="focus:outline-none text-black bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-sans rounded-md text-md px-5 py-2 dark:focus:ring-yellow-400"
-                                            onClick={(e) => {
-                                                navigate('/designation-details?id=' + row.id)
-                                            }}>
-                                            View
-                                        </button>
-
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-        </section>
-
+    if (loading) {
+        return <SpinnerComponent />
     }
 
     return (
-        <>
-            <section className="section main-section">
-                {loading && <SpinnerComponent />}
-                {designations.length === 0
-                    ? <EmptyViewComponent message='No Data found' />
-                    : tableContent()}
-            </section>
-        </>
+        <PageContainer>
+            {designations.length === 0 ? (
+                <EmptyViewComponent message="No Data found" />
+            ) : (
+                <Card>
+                    <CardHeaderComponent
+                        title="All Designations"
+                        subtitle={`${designations.length} designation${designations.length === 1 ? '' : 's'}`}
+                    />
+                    <CardBody flush>
+                        <DataTable
+                            columns={columns}
+                            rows={designations}
+                            renderMobileCard={(row, index) => (
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="text-xs text-slate-400">#{index + 1}</p>
+                                        <p className="text-sm font-semibold text-slate-900 truncate">
+                                            {row.title}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        onClick={() => navigate('/designation-details?id=' + row.id)}
+                                    >
+                                        View
+                                    </Button>
+                                </div>
+                            )}
+                        />
+                    </CardBody>
+                </Card>
+            )}
+        </PageContainer>
     )
 }
 

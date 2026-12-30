@@ -1,59 +1,35 @@
 import React, { useEffect, useState } from 'react'
-import {
-    TableContainer,
-    Table,
-    TableCell,
-    TableRow,
-    TableHead,
-    TableBody,
-    Paper
-} from '@mui/material'
 import { initialLeaveData } from '../data/LeaveApplicationData'
 import { useHerobar } from '../components/HerobarProvider.jsx'
+import { Card, CardBody, DataTable, PageContainer } from '../components/ui'
+import CardHeaderComponent from '../components/card/CardHeaderComponent'
 
 const MyLeaveInformation = () => {
-    const [leaveInformation, setLeaveInformation] = useState(initialLeaveData)
+    const [leaveInformation] = useState(initialLeaveData)
     const { updateHerobar } = useHerobar()
 
     useEffect(() => {
         updateHerobar('My Leave Information')
 
-        return () =>  updateHerobar("","",null)
+        return () => updateHerobar('', '', null)
     }, [])
 
+    const columns = [
+        { key: 'type', header: 'Leave Type', cellClassName: 'font-medium text-slate-900' },
+        { key: 'total', header: 'Total Allowed Leave', align: 'right' },
+        { key: 'taken', header: 'Taken', align: 'right' },
+        { key: 'remaining', header: 'Due', align: 'right', cellClassName: 'font-semibold text-indigo-600' },
+    ]
+
     return (
-        <section className="section main-section">
-
-            <TableContainer component={Paper}>
-                <Table
-                    sx={{ minWidth: 650 }}
-                    size="small"
-                    aria-label="a dense table">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell align="left">Leave Type</TableCell>
-                            <TableCell align="left">Total Allowed Leave</TableCell>
-                            <TableCell align="left">Taken</TableCell>
-                            <TableCell align="left">Due</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {leaveInformation.map((row) => (
-                            <TableRow
-                                key={row.id}
-                                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                            >
-                                <TableCell component="th" scope="row" style={{ 'width': '2rem' }}>{row.type}</TableCell>
-                                <TableCell align="left" style={{ 'width': '4rem' }}>{row.total}</TableCell>
-                                <TableCell align="left" style={{ 'width': '2rem' }}>{row.taken}</TableCell>
-                                <TableCell align="left" style={{ 'width': '8rem' }}>{row.remaining}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </TableContainer>
-
-        </section>
+        <PageContainer>
+            <Card>
+                <CardHeaderComponent title="Leave Summary" />
+                <CardBody flush>
+                    <DataTable columns={columns} rows={leaveInformation} />
+                </CardBody>
+            </Card>
+        </PageContainer>
     )
 }
 

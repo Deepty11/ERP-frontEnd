@@ -8,8 +8,9 @@ import BasicInformation from '../components/viewUserDetails/BasicInformation'
 import SpinnerComponent from '../components/common_components/SpinnerComponent'
 import EmergencyContactDetails from '../components/viewUserDetails/EmergencyContactDetails'
 import { useHerobar } from '../components/HerobarProvider'
+import { PageContainer } from '../components/ui'
 
-const ViewUserDetails = (props) => {
+const ViewUserDetails = () => {
     const [searchParams] = useSearchParams()
     const userId = searchParams.get('id')
     const [loading, setLoading] = useState(true)
@@ -22,7 +23,7 @@ const ViewUserDetails = (props) => {
         updateHerobar('User Details', 'Edit', () => navigate('/edit-user?id=' + userId))
 
         getUserDetails()
-        return () =>  updateHerobar("","",null)
+        return () => updateHerobar('', '', null)
     }, [])
 
     const getUserDetails = async () => {
@@ -41,14 +42,12 @@ const ViewUserDetails = (props) => {
     }
 
     return (
-        <section className='section main-section'>
-            <BasicInformation
-                userId={userId}
-                userDetails={userDetails} />
+        <PageContainer>
+            <BasicInformation userId={userId} userDetails={userDetails} />
             <ContactDetails userDetails={userDetails} />
             <EmergencyContactDetails userDetails={userDetails} />
             <JobProfileDetails userDetails={userDetails} />
-        </section >
+        </PageContainer>
     )
 }
 

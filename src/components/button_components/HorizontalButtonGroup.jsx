@@ -4,9 +4,9 @@ const HorizontalButtonGroup = ({ items, onClickHandler }) => {
     const [selectedId, setSelectedId] = useState(0)
 
     return (
-        <>
-            <div className='horizontal-content'>
-                {items.map((item) =>
+        <div className="mt-6 border-b border-slate-200 overflow-x-auto">
+            <nav className="flex gap-1 min-w-max -mb-px" aria-label="Tabs">
+                {items.map((item) => (
                     <InfoButton
                         key={item.id}
                         selectedId={selectedId}
@@ -14,34 +14,31 @@ const HorizontalButtonGroup = ({ items, onClickHandler }) => {
                         handler={(e) => {
                             setSelectedId(item.id)
                             onClickHandler(e)
-                        }} />
-                )}
-            </div>
-            <hr style={{ marginTop: '0px' }} />
-        </>
+                        }}
+                    />
+                ))}
+            </nav>
+        </div>
     )
 }
 
 const InfoButton = ({ item, handler, selectedId }) => {
-    const activeColor = '#01579b'
-    const inActiveColor = '#e0e0e0'
+    const isActive = selectedId == item.id
 
-    const activeBorderColor = '#0277bd'
-    const inActiveBorderColor = '#eeeeee'
-
-    return <button
-        style={{
-            color: selectedId == item.id ? activeColor : inActiveColor,
-            borderColor: selectedId == item.id ? activeBorderColor : inActiveBorderColor
-        }}
-        key={item.id}
-        className='profile-button'
-        title={item.label}
-        onClick={handler}
-    >
-        {item.label}
-    </button>
+    return (
+        <button
+            type="button"
+            title={item.label}
+            onClick={handler}
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors duration-150 whitespace-nowrap focus:outline-none focus-visible:text-indigo-700 ${
+                isActive
+                    ? 'border-indigo-600 text-indigo-600'
+                    : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+            }`}
+        >
+            {item.label}
+        </button>
+    )
 }
-
 
 export default HorizontalButtonGroup

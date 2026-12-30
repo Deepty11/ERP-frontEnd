@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { Table, TableContainer, TableHead, TableCell, TableRow, TableBody, Paper } from '@mui/material'
 import userService from '../services/UserService'
 import SpinnerComponent from '../components/common_components/SpinnerComponent'
 import EmptyViewComponent from '../components/common_components/EmptyViewComponent'
@@ -7,14 +6,14 @@ import CardHeaderComponent from '../components/card/CardHeaderComponent'
 import Searchbar from '../components/common_components/Searchbar'
 import { useNavigate } from 'react-router'
 import { useHerobar } from '../components/HerobarProvider'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
+import { Badge, Button, Card, CardBody, DataTable, PageContainer } from '../components/ui'
 
 const UserList = () => {
     const [users, setUsers] = useState([])
-    //const [filteredUsers, setFilteredUsers] = useState(users)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
-    const [searchQuery, setSearchQuery] = useState("")
+    const [searchQuery, setSearchQuery] = useState('')
     const [filteredUsers, setFilteredUsers] = useState([])
     const navigate = useNavigate()
 
@@ -31,7 +30,7 @@ const UserList = () => {
 
         getAllUsers()
 
-        return () => updateHerobar("", "", null)
+        return () => updateHerobar('', '', null)
     }, [users])
 
     const getAllUsers = async () => {
@@ -75,87 +74,111 @@ const UserList = () => {
         }
     }
 
-    const tableContent = () => {
-        return <>
-            <ToastContainer hideProgressBar={true} />
-            <section className='section main-section'>
-                <div className="card mb-6">
-                    <CardHeaderComponent
-                        title='OverView' />
-                    <div className='card-content'>
-                        <Searchbar
-                            searchQuery={searchQuery}
-                            handleChange={handleChangeInSearchbar} />
-                        <TableContainer component={Paper}>
-                            <Table
-                                sx={{ minWidth: 650 }}
-                                size="small"
-                                aria-label="a dense table">
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell align="left">Id</TableCell>
-                                        <TableCell align="left">Username</TableCell>
-                                        <TableCell align="left">FullName</TableCell>
-                                        <TableCell align="left">Role</TableCell>
-                                        <TableCell className='action-col'
-                                            align="left">Action</TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {filteredUsers.map((row) => (
-                                        <TableRow
-                                            key={row.id}
-                                            sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                                        >
-                                            <TableCell component="th" scope="row" style={{ 'width': '2rem' }}>{row.id}</TableCell>
-                                            <TableCell align="left">{row.username}</TableCell>
-                                            <TableCell align="left">{row.firstName + row.lastName}</TableCell>
-                                            <TableCell align="left">{row.role}</TableCell>
-                                            <TableCell align="left" style={{ 'width': '8rem' }}>
-                                                <div className='button-container'>
-                                                    <button
-                                                        type='button'
-                                                        className="focus:outline-none text-black bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-sans rounded-md text-md px-5 py-2 dark:focus:ring-yellow-400"
-                                                        onClick={(e) => {
-                                                            navigate('/user-details?id=' + row.id)
-                                                        }}>
-                                                        View
-                                                    </button>
-                                                    {loggedInUser?.id != row.id && <button
-                                                        type='button'
-                                                        className="focus:outline-none text-black bg-red-400 hover:bg-red-500 focus:ring-4 focus:ring-red-300 font-sans rounded-md text-md px-5 py-2 dark:focus:ring-red-400"
-                                                        onClick={(e) => {
-                                                            handleDelete(row)
-                                                        }}>
-                                                        Delete
-                                                    </button>}
+    const renderActions = (row) => (
+        <div className="flex items-center gap-2 flex-wrap">
+            <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => navigate('/user-details?id=' + row.id)}
+            >
+                View
+            </Button>
+            {loggedInUser?.id != row.id && (
+                <Button
+                    variant="danger-soft"
+                    size="sm"
+                    onClick={() => handleDelete(row)}
+                >
+                    Delete
+                </Button>
+            )}
+        </div>
+    )
 
+    const columns = [
+        {
+            key: 'id',
+            header: 'ID',
+            cellClassName: 'w-16 font-medium text-slate-500',
+        },
+        {
+            key: 'username',
+            header: 'Username',
+            cellClassName: 'font-medium text-slate-900',
+        },
+        {
+            key: 'fullName',
+            header: 'Full Name',
+            render: (row) => row.firstName + row.lastName,
+        },
+        {
+            key: 'role',
+            header: 'Role',
+            render: (row) => <Badge>{row.role}</Badge>,
+        },
+        {
+            key: 'actions',
+            header: 'Action',
+            align: 'right',
+            headerClassName: 'text-right',
+            cellClassName: 'w-44',
+            render: (row) => (
+                <div className="flex justify-end">{renderActions(row)}</div>
+            ),
+        },
+    ]
 
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
-                    </div>
-                </div>
-            </section>
-        </>
+    const tableContent = () => (
+        <PageContainer>
+            <Card>
+                <CardHeaderComponent
+                    title="Overview"
+                    subtitle={`${filteredUsers.length} user${filteredUsers.length === 1 ? '' : 's'}`}
+                />
+                <CardBody className="space-y-4">
+                    <Searchbar
+                        searchQuery={searchQuery}
+                        handleChange={handleChangeInSearchbar}
+                        placeholder="Search users..."
+                    />
+                    <DataTable
+                        columns={columns}
+                        rows={filteredUsers}
+                        renderMobileCard={(row) => (
+                            <div className="space-y-3">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-slate-900 truncate">
+                                            {row.username}
+                                        </p>
+                                        <p className="text-xs text-slate-500 truncate">
+                                            {row.firstName + row.lastName}
+                                        </p>
+                                    </div>
+                                    <Badge>{row.role}</Badge>
+                                </div>
+                                <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+                                    <span className="text-xs text-slate-400">ID #{row.id}</span>
+                                    {renderActions(row)}
+                                </div>
+                            </div>
+                        )}
+                    />
+                </CardBody>
+            </Card>
+        </PageContainer>
+    )
 
+    if (loading) {
+        return <SpinnerComponent />
     }
 
-    const emptyView = () => {
-        return (
-            <EmptyViewComponent message='No User found' />
-        )
-    }
-
-    return (
-        <>
-            {loading && <SpinnerComponent />}
-            {users.length === 0 ? emptyView() : tableContent()}
-        </>
+    return users.length === 0 ? (
+        <PageContainer>
+            <EmptyViewComponent message="No User found" />
+        </PageContainer>
+    ) : (
+        tableContent()
     )
 }
 

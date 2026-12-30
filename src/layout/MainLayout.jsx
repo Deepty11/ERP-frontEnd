@@ -1,51 +1,64 @@
 import React, { useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from '../components/nav/Navbar'
-import { Outlet, useNavigate } from 'react-router'
 import Asidebar from '../components/aside/Asidebar'
 import Herobar from '../components/common_components/Herobar'
 
 const MainLayout = () => {
     const [expandSidebar, setExpandSidebar] = useState(false)
     const [loggedInUser, setLoggedInUser] = useState(null)
+    const location = useLocation()
 
     useEffect(() => {
-        const root = document.getElementById("root")
-        root.style.marginLeft = "0px"
         const data = localStorage.getItem('loggedInUser')
         const user = JSON.parse(data)
-        console.log("user" + user)
 
         if (user) {
-            console.log("User ache")
             setLoggedInUser(user)
-        } else {
-            console.log("User nai")
         }
     }, [])
 
-    const toggleSidebar = () => {
-        setExpandSidebar(!expandSidebar)
+    // Auto-close mobile drawer when navigating to a new route
+    useEffect(() => {
+        setExpandSidebar(false)
+    }, [location.pathname, location.search])
 
-        changeBodyMargin()
+    const toggleSidebar = () => {
+        setExpandSidebar((prev) => !prev)
     }
 
-    const changeBodyMargin = () => {
-        let root = document.getElementById("root")
-        root.style.marginLeft = !expandSidebar ? "15rem" : "0px"
-        root.style.marginRight = !expandSidebar ? "-15rem" : "0px"
+    const closeSidebar = () => {
+        setExpandSidebar(false)
     }
 
     return (
-        <>
-            <Navbar
-                toggleSidebar={toggleSidebar}
-                isSidebarExpanded={expandSidebar}
-                loggedInUser={loggedInUser} />
+        <div className="min-h-screen bg-slate-50 flex">
             <Asidebar
                 expandSidebar={expandSidebar}
-                loggedInUser={loggedInUser} />
-            <Outlet />
-        </>
+                loggedInUser={loggedInUser}
+                onClose={closeSidebar}
+            />
+
+            {expandSidebar && (
+                <div
+                    className="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-[1px] lg:hidden"
+                    onClick={closeSidebar}
+                    aria-hidden="true"
+                />
+            )}
+
+            <div className="flex-1 flex flex-col min-w-0 lg:pl-64 transition-all duration-200">
+                <Navbar
+                    toggleSidebar={toggleSidebar}
+                    isSidebarExpanded={expandSidebar}
+                    loggedInUser={loggedInUser}
+                />
+                <Herobar />
+                <main className="flex-1 min-w-0">
+                    <Outlet />
+                </main>
+            </div>
+        </div>
     )
 }
 

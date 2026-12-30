@@ -1,86 +1,75 @@
 import React from 'react'
-import CardHeaderComponent from '../card/CardHeaderComponent'
 import { FaBriefcase } from 'react-icons/fa6'
-
+import CardHeaderComponent from '../card/CardHeaderComponent'
 import DropdownComponent from '../form_components/DropdownComponent'
 import DateComponent from '../form_components/DateComponent'
 import TextFieldWithAddons from '../form_components/TextFieldWithAddons'
 import TextField from '../form_components/TextField'
 import { employmentTypes, levels } from '../../data/JobProfileData'
+import { Card, CardBody } from '../ui'
 
 const JobProfileComponent = ({
     jobProfileDto,
     designationList,
     handleChange,
-    formErrors=null }) => {
-
+    formErrors = null,
+}) => {
     return (
-        <div className="card mb-6">
+        <Card>
             <CardHeaderComponent
-                title='Work'
-                leftIcon={<FaBriefcase />} />
+                title="Work Details"
+                leftIcon={<FaBriefcase size={14} />}
+            />
+            <CardBody>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <TextField
+                        title="Employee Id"
+                        value={jobProfileDto?.employeeId ?? 'N/A'}
+                        name="employeeId"
+                        onChange={handleChange}
+                        isRequired={true}
+                        error={formErrors?.employeeId}
+                    />
 
-            <div className="card-content">
-                <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-2 '>
-                    <div>
-                        <TextField
-                            title='Employee Id'
-                            value={jobProfileDto?.employeeId ?? 'N/A'}
-                            name='employeeId'
-                            onChange={handleChange}
-                            isRequired={true} />
-                        {formErrors?.employeeId
-                            && <p className='error-message'>{formErrors?.employeeId}</p>}
+                    <DropdownComponent
+                        title="Employee Type"
+                        options={employmentTypes}
+                        name="employmentType"
+                        value={jobProfileDto?.employmentType ?? 'N/A'}
+                        onChange={handleChange}
+                        optionLabel="name"
+                        isRequired={true}
+                        error={formErrors?.employmentType}
+                    />
 
-                    </div>
-                    
-                    <div>
-                        <DropdownComponent
-                            title="Employee Type"
-                            options={employmentTypes}
-                            name="employmentType"
-                            value={jobProfileDto?.employmentType ?? 'N/A'}
-                            onChange={handleChange}
-                            optionLabel="name"
-                            isRequired={true}
-                        />
-                        {formErrors?.employmentType
-                            && <p className='error-message'>{formErrors?.employmentType}</p>}
-                    </div>
+                    <DropdownComponent
+                        title="Level"
+                        options={levels}
+                        name="level"
+                        value={jobProfileDto?.level ?? 'N/A'}
+                        onChange={handleChange}
+                        optionLabel="name"
+                        isRequired={true}
+                        error={formErrors?.level}
+                    />
 
-                    <div>
-                        <DropdownComponent
-                            title="Level"
-                            options={levels}
-                            name="level"
-                            value={jobProfileDto?.level ?? 'N/A'}
-                            onChange={handleChange}
-                            optionLabel="name"
-                            isRequired={true}
-                        />
-                        {formErrors?.level
-                            && <p className='error-message'>{formErrors?.level}</p>}
-                    </div>
-
-                    <div>
-                        <DropdownComponent
-                            title="Designation"
-                            options={designationList}
-                            name="designationDto"
-                            value={jobProfileDto?.designationDto}
-                            onChange={handleChange}
-                            optionLabel="title"
-                            isRequired={true}
-                        />
-                        {formErrors?.designationTitle
-                            && <p className='error-message'>{formErrors?.designationTitle}</p>}
-                    </div>
+                    <DropdownComponent
+                        title="Designation"
+                        options={designationList}
+                        name="designationDto"
+                        value={jobProfileDto?.designationDto}
+                        onChange={handleChange}
+                        optionLabel="title"
+                        isRequired={true}
+                        error={formErrors?.designationTitle}
+                    />
 
                     <DateComponent
-                        title='Joining Date'
-                        name='joiningDate'
+                        title="Joining Date"
+                        name="joiningDate"
                         value={jobProfileDto?.joiningDate ?? ''}
-                        onChange={handleChange} />
+                        onChange={handleChange}
+                    />
 
                     <TextFieldWithAddons
                         title="Basic Salary"
@@ -98,8 +87,8 @@ const JobProfileComponent = ({
                         onChange={handleChange}
                     />
                 </div>
-            </div>
-        </div>
+            </CardBody>
+        </Card>
     )
 }
 

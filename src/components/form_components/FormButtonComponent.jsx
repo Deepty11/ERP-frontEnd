@@ -1,28 +1,30 @@
 import React from 'react'
+import Button from '../ui/Button'
 
 const FormButtonComponent = ({
     handleReset,
     submitButtonTitle = 'Submit',
     cancelButtonTitle = 'Reset',
-    isSubmittable = true }) => {
+    isSubmittable = true,
+}) => {
     return (
-        <div className="field grouped">
-            <div className="control">
-                <button
-                    type="submit"
-                    disabled={!isSubmittable}
-                    className={`button ${isSubmittable ? 'bg-green-500':'bg-gray-400'} text-white`}>
-                    {submitButtonTitle}
-                </button>
-            </div>
-            <div className="control">
-                <button
-                    type="reset"
-                    className="button red"
-                    onClick={handleReset}>
-                    {cancelButtonTitle}
-                </button>
-            </div>
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3 pt-2">
+            <Button
+                type="reset"
+                variant="secondary"
+                onClick={handleReset}
+                className="w-full sm:w-auto"
+            >
+                {cancelButtonTitle}
+            </Button>
+            <Button
+                type="submit"
+                variant="primary"
+                disabled={!isSubmittable}
+                className="w-full sm:w-auto"
+            >
+                {submitButtonTitle}
+            </Button>
         </div>
     )
 }

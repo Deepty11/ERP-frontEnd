@@ -1,55 +1,75 @@
 import React, { useEffect } from 'react'
-import { FaChartLine, FaUsers } from 'react-icons/fa';
-import { FaCartShopping, FaArrowTrendUp } from 'react-icons/fa6';
+import { FaChartLine, FaUsers } from 'react-icons/fa'
+import { FaCartShopping, FaArrowTrendUp } from 'react-icons/fa6'
 import { MdOutlineRefresh } from 'react-icons/md'
-import CardContent from '../components/card/CardContent';
-import CustomLineChart from '../components/chart/CustomLineChart';
-import CardHeaderComponent from '../components/card/CardHeaderComponent';
+import CardContent from '../components/card/CardContent'
+import CustomLineChart from '../components/chart/CustomLineChart'
+import CardHeaderComponent from '../components/card/CardHeaderComponent'
 import { useHerobar } from '../components/HerobarProvider.jsx'
+import { Card, CardBody, PageContainer } from '../components/ui'
 
 const Dashboard = () => {
     const cardItems = [
-        { icon: <FaUsers size={50} />, label: 'Clients', value: '512', iconColor: 'text-green-500' },
-        { icon: <FaCartShopping size={50} />, label: 'Sales', value: '$770', iconColor: 'text-red-500' },
-        { icon: <FaArrowTrendUp size={50} />, label: 'Performance', value: '256%', iconColor: 'text-red-500' }
-    ];
+        {
+            icon: <FaUsers />,
+            label: 'Clients',
+            value: '512',
+            iconColor: 'text-emerald-600',
+            iconBg: 'bg-emerald-50',
+        },
+        {
+            icon: <FaCartShopping />,
+            label: 'Sales',
+            value: '$770',
+            iconColor: 'text-indigo-600',
+            iconBg: 'bg-indigo-50',
+        },
+        {
+            icon: <FaArrowTrendUp />,
+            label: 'Performance',
+            value: '256%',
+            iconColor: 'text-amber-600',
+            iconBg: 'bg-amber-50',
+        },
+    ]
 
     const { updateHerobar } = useHerobar()
 
     useEffect(() => {
         updateHerobar('Dashboard')
 
-        return () =>  updateHerobar("","",null)
+        return () => updateHerobar('', '', null)
     }, [])
 
     return (
-        <section className="section main-section">
-            <div className="grid gap-6 grid-cols-1 md:grid-cols-3 mb-6">
+        <PageContainer>
+            <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {cardItems.map((item, index) => (
-                    <div key={index}>
-                        <CardContent
-                            label={item.label}
-                            value={item.value}
-                            icon={item.icon}
-                            iconColor={item.iconColor} />
-                    </div>
+                    <CardContent
+                        key={index}
+                        label={item.label}
+                        value={item.value}
+                        icon={item.icon}
+                        iconColor={item.iconColor}
+                        iconBg={item.iconBg}
+                    />
                 ))}
             </div>
 
-            <div className="card mb-6">
+            <Card>
                 <CardHeaderComponent
-                    title='Performance'
-                    leftIcon={<FaChartLine />}
-                    rightIcon={<MdOutlineRefresh />} />
-                <div className="card-content">
-                    <div className="chart-area">
-                        <div className="h-full">
-                            <CustomLineChart />
-                        </div>
+                    title="Performance"
+                    subtitle="Monthly sales & profits overview"
+                    leftIcon={<FaChartLine size={15} />}
+                    rightIcon={<MdOutlineRefresh size={18} />}
+                />
+                <CardBody>
+                    <div className="w-full h-[320px]">
+                        <CustomLineChart />
                     </div>
-                </div>
-            </div>
-        </section>
+                </CardBody>
+            </Card>
+        </PageContainer>
     )
 }
 

@@ -6,8 +6,12 @@ import TextArea from '../components/form_components/TextArea'
 import TextFieldWithAddons from '../components/form_components/TextFieldWithAddons'
 import DesignationService from '../services/DesignationService'
 import FormButtonComponent from '../components/form_components/FormButtonComponent'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import { useHerobar } from '../components/HerobarProvider.jsx'
+import { Card, CardBody, PageContainer } from '../components/ui'
+import CardHeaderComponent from '../components/card/CardHeaderComponent'
+import SpinnerComponent from '../components/common_components/SpinnerComponent'
+import { FaEdit } from 'react-icons/fa'
 
 const EditDesignationDetails = () => {
     const [searchParams] = useSearchParams()
@@ -17,7 +21,7 @@ const EditDesignationDetails = () => {
     const [newSalaryRange, setNewSalaryRange] = useState(initialSalaryRange)
     const [loading, setLoading] = useState(true)
 
-    const {updateHerobar} = useHerobar()
+    const { updateHerobar } = useHerobar()
 
     const handleChange = (e) => {
         const { name, value } = e.target
@@ -31,7 +35,7 @@ const EditDesignationDetails = () => {
         if (!isNaN(doubleValue)) {
             setNewSalaryRange({ ...newSalaryRange, [name]: doubleValue })
         } else {
-            setNewSalaryRange({ ...newSalaryRange, [name]: "" })
+            setNewSalaryRange({ ...newSalaryRange, [name]: '' })
         }
     }
 
@@ -55,15 +59,13 @@ const EditDesignationDetails = () => {
             const res = await DesignationService.updateDesignationDetailsById(designationId, newDesignationDetails)
             setLoading(false)
             toast.success(res.message)
-
         } catch (error) {
             setLoading(false)
             console.log(error)
-            // toast.error(error.res.data.message)
         }
     }
 
-    const handleReset = (e) => {
+    const handleReset = () => {
         setNewDesignationDetails(designationDetails)
         setNewSalaryRange(designationDetails?.salaryRange)
     }
@@ -73,7 +75,7 @@ const EditDesignationDetails = () => {
 
         getDesignationDetails()
 
-        return () =>  updateHerobar("","",null)
+        return () => updateHerobar('', '', null)
     }, [])
 
     const getDesignationDetails = async () => {
@@ -89,52 +91,60 @@ const EditDesignationDetails = () => {
         }
     }
 
+    if (loading) {
+        return <SpinnerComponent />
+    }
+
     return (
-        <>
-            <ToastContainer hideProgressBar={true} />
-            <section className='section main-section'>
-                <div className="card mb-6">
-                    <div className="card-content">
-                        <form
-                            method='post'
-                            onSubmit={handleSubmit}>
-                            <TextField
-                                title='Title'
-                                name='title'
-                                value={newDesignationDetails?.title ?? 'N/A'}
-                                onChange={handleChange} />
-                            <TextArea
-                                title='Description'
-                                name='description'
-                                value={newDesignationDetails?.description ?? 'N/A'}
-                                onChange={handleChange} />
+        <PageContainer>
+            <Card>
+                <CardHeaderComponent
+                    title="Edit Designation"
+                    leftIcon={<FaEdit size={15} />}
+                />
+                <CardBody>
+                    <form method="post" onSubmit={handleSubmit} className="space-y-5">
+                        <TextField
+                            title="Title"
+                            name="title"
+                            value={newDesignationDetails?.title ?? 'N/A'}
+                            onChange={handleChange}
+                        />
+                        <TextArea
+                            title="Description"
+                            name="description"
+                            value={newDesignationDetails?.description ?? 'N/A'}
+                            onChange={handleChange}
+                        />
 
-                            <label className='label'>Salary Range: </label>
-                            <div className='grid grid-cols-s md:grid-cols-2 gap-2 mt-1 ml-1'>
-                                <TextFieldWithAddons
-                                    title="Min"
-                                    placeholder="Add minimum salary..."
-                                    name="min"
-                                    value={newSalaryRange?.min ?? 0}
-                                    onChange={handleSalaryRangeChange}
-                                />
+                        <hr className="ui-divider" />
 
-                                <TextFieldWithAddons
-                                    title="Max"
-                                    placeholder="Add maximum salary..."
-                                    name="max"
-                                    value={newSalaryRange?.max ?? 0}
-                                    onChange={handleSalaryRangeChange}
-                                />
-                            </div>
+                        <h4 className="text-sm font-semibold text-slate-800">Salary Range</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <TextFieldWithAddons
+                                title="Min"
+                                placeholder="Add minimum salary..."
+                                name="min"
+                                value={newSalaryRange?.min ?? 0}
+                                onChange={handleSalaryRangeChange}
+                            />
 
-                            <FormButtonComponent handleReset={handleReset} />
-                        </form>
-                    </div>
-                </div>
-            </section >
-        </>
+                            <TextFieldWithAddons
+                                title="Max"
+                                placeholder="Add maximum salary..."
+                                name="max"
+                                value={newSalaryRange?.max ?? 0}
+                                onChange={handleSalaryRangeChange}
+                            />
+                        </div>
 
+                        <hr className="ui-divider" />
+
+                        <FormButtonComponent handleReset={handleReset} />
+                    </form>
+                </CardBody>
+            </Card>
+        </PageContainer>
     )
 }
 

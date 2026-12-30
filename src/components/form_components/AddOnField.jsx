@@ -1,13 +1,10 @@
 import React from 'react'
 
-const AddOnField = ({value}) => {
+const AddOnField = ({ value }) => {
     return (
-        <div className="control">
-            <input className="input"
-                value={value}
-                size="3"
-                readOnly={true} />
-        </div>
+        <span className="inline-flex shrink-0 items-center border-r border-slate-200 bg-slate-50 px-3 text-xs font-semibold uppercase tracking-wide text-slate-600 select-none">
+            {value}
+        </span>
     )
 }
 

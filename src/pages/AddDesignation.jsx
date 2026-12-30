@@ -1,22 +1,22 @@
 import React, { useEffect, useState } from 'react'
+import { FaPen } from 'react-icons/fa'
 import TextArea from '../components/form_components/TextArea'
 import TextFieldWithAddons from '../components/form_components/TextFieldWithAddons'
 import TextField from '../components/form_components/TextField'
 import CardHeaderComponent from '../components/card/CardHeaderComponent'
-import { FaPen } from 'react-icons/fa'
 import FormButtonComponent from '../components/form_components/FormButtonComponent'
 import designationService from '../services/DesignationService'
 import { initialDesignation, initialFormErrors, initialSalaryRange } from '../data/DesignationData.js'
-import { ToastContainer, toast } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
+import { toast } from 'react-toastify'
 import { useHerobar } from '../components/HerobarProvider.jsx'
+import { Card, CardBody, PageContainer } from '../components/ui'
 
 const AddDesignation = () => {
-    const {updateHerobar} = useHerobar()
-    
+    const { updateHerobar } = useHerobar()
+
     useEffect(() => {
         updateHerobar('Add New Designation')
-        return () =>  updateHerobar("","",null)
+        return () => updateHerobar('', '', null)
     }, [])
 
     const [designation, setDesignation] = useState(initialDesignation)
@@ -24,7 +24,7 @@ const AddDesignation = () => {
     const [formErrors, setFormErrors] = useState(initialFormErrors)
 
     const showSuccessMessage = () => {
-        toast.success("Designation added successfully")
+        toast.success('Designation added successfully')
     }
     const resetFormErrors = () => {
         setFormErrors(initialFormErrors)
@@ -33,7 +33,7 @@ const AddDesignation = () => {
         const errors = {}
 
         if (!data.title.trim()) {
-            errors.title = "Title is required"
+            errors.title = 'Title is required'
         }
 
         return errors
@@ -64,14 +64,14 @@ const AddDesignation = () => {
         if (Object.keys(errors).length === 0) {
             designationService.saveDesignation(
                 designation,
-                (res) => {
+                () => {
                     reset()
                     showSuccessMessage()
-
-                }, (error) => {
+                },
+                (error) => {
                     console.log(error)
-                })
-
+                }
+            )
         }
     }
 
@@ -82,7 +82,7 @@ const AddDesignation = () => {
         if (!isNaN(doubleValue)) {
             setSalaryRange({ ...salaryRange, [name]: doubleValue })
         } else {
-            setSalaryRange({ ...salaryRange, [name]: "" })
+            setSalaryRange({ ...salaryRange, [name]: '' })
         }
     }
 
@@ -92,37 +92,33 @@ const AddDesignation = () => {
     }
 
     return (
-        <div>
-            <ToastContainer
-                hideProgressBar={true}
-                autoClose={3000}
-            />
-            <section className="section main-section">
-                <form
-                    method='post'
-                    onSubmit={submitForm}>
-                    <div className="card mb-6">
-                        <div className="card-content">
-                            <TextField
-                                title='Title'
-                                value={designation.title}
-                                name='title'
-                                onChange={handleChange}
-                                isRequired={true} />
-                            {formErrors.title
-                                && <p className='error-message'>{formErrors.title}</p>}
-                            <TextArea
-                                title='Description'
-                                value={designation.description}
-                                name='description'
-                                onChange={handleChange}
-                            />
-                            <hr />
+        <PageContainer>
+            <form method="post" onSubmit={submitForm} className="space-y-6">
+                <Card>
+                    <CardHeaderComponent
+                        title="Designation Details"
+                        leftIcon={<FaPen size={14} />}
+                    />
+                    <CardBody className="space-y-5">
+                        <TextField
+                            title="Title"
+                            value={designation.title}
+                            name="title"
+                            onChange={handleChange}
+                            isRequired={true}
+                            error={formErrors.title}
+                        />
+                        <TextArea
+                            title="Description"
+                            value={designation.description}
+                            name="description"
+                            onChange={handleChange}
+                        />
 
-                            <CardHeaderComponent
-                                title='Salary Range'
-                                leftIcon={<FaPen />} />
+                        <hr className="ui-divider" />
 
+                        <h4 className="text-sm font-semibold text-slate-800">Salary Range</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <TextFieldWithAddons
                                 title="Min"
                                 placeholder="Add minimum salary..."
@@ -139,15 +135,12 @@ const AddDesignation = () => {
                                 onChange={handleSalaryRangeChange}
                             />
                         </div>
-                    </div>
-                    <FormButtonComponent
-                        handleReset={(e) => {
-                            reset()
-                        }} />
+                    </CardBody>
+                </Card>
 
-                </form >
-            </section >
-        </div>
+                <FormButtonComponent handleReset={() => reset()} />
+            </form>
+        </PageContainer>
     )
 }
 

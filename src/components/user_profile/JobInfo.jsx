@@ -1,39 +1,23 @@
+import React from 'react'
+import { DetailGrid, DetailItem } from '../ui'
 
-const JobInfo = ({ jobProfileDto}) => {
+const JobInfo = ({ jobProfileDto }) => {
     return (
-        <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-2 ml-2 '>
-            <div className='form-control'>
-                <label className='label'>Employee Id</label>
-                <label>{jobProfileDto?.employeeId ?? 'N/A'}</label>
-            </div>
-
-            <div className='form-control'>
-                <label className='label'>Employee Type</label>
-                <label>{jobProfileDto?.employmentType ?? 'N/A'}</label>
-            </div>
-
-            <div className='form-control'>
-                <label className='label'>Level</label>
-                <label>{jobProfileDto?.level ?? 'N/A'}</label>
-            </div>
-            <div className='form-control'>
-                <label className='label'>Designation</label>
-                <label>{jobProfileDto?.designationDto.title ?? 'N/A'}</label>
-            </div>
-            <div className='form-control'>
-                <label className='label'>Joining Date</label>
-                <label>{jobProfileDto?.joiningDate ?? 'N/A'}</label>
-            </div>
-            <div className='form-control'>
-                <label className='label'>Basic Salary</label>
-                <label><span>BDT </span>{jobProfileDto?.basicSalary ?? 'N/A'}</label>
-            </div>
-
-            <div className='form-control'>
-                <label className='label'>Compensation</label>
-                <label><span>BDT </span>{jobProfileDto?.compensation ?? 'N/A'}</label>
-            </div>
-        </div>
+        <DetailGrid>
+            <DetailItem label="Employee Id" value={jobProfileDto?.employeeId ?? 'N/A'} />
+            <DetailItem label="Employee Type" value={jobProfileDto?.employmentType ?? 'N/A'} />
+            <DetailItem label="Level" value={jobProfileDto?.level ?? 'N/A'} />
+            <DetailItem label="Designation" value={jobProfileDto?.designationDto?.title ?? 'N/A'} />
+            <DetailItem label="Joining Date" value={jobProfileDto?.joiningDate ?? 'N/A'} />
+            <DetailItem
+                label="Basic Salary"
+                value={jobProfileDto?.basicSalary != null ? `BDT ${jobProfileDto.basicSalary}` : 'N/A'}
+            />
+            <DetailItem
+                label="Compensation"
+                value={jobProfileDto?.compensation != null ? `BDT ${jobProfileDto.compensation}` : 'N/A'}
+            />
+        </DetailGrid>
     )
 }
 

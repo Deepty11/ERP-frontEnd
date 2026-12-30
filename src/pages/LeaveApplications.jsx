@@ -2,22 +2,14 @@ import React, { useEffect, useState } from 'react'
 import leaveApplicationService from '../services/LeaveApplicationService'
 import SpinnerComponent from '../components/common_components/SpinnerComponent'
 import dateUtils from '../utils/DateUtils'
-import {
-    TableContainer,
-    Table,
-    TableCell,
-    TableRow,
-    TableHead,
-    TableBody,
-    Paper
-} from '@mui/material'
 import EmptyViewComponent from '../components/common_components/EmptyViewComponent'
-import { ApproveButton, DeclineButton, DeleteButton  } from '../components/button_components/ButtonComponents'
-import { initialLeaveData, initialLeaveOverview } from '../data/LeaveApplicationData'
+import { ApproveButton, DeclineButton, DeleteButton } from '../components/button_components/ButtonComponents'
+import { initialLeaveOverview } from '../data/LeaveApplicationData'
 import CardHeaderComponent from '../components/card/CardHeaderComponent'
 import { useSearchParams } from 'react-router-dom'
-import { toast, ToastContainer } from 'react-toastify'
+import { toast } from 'react-toastify'
 import { useHerobar } from '../components/HerobarProvider.jsx'
+import { Badge, Card, CardBody, DataTable, PageContainer } from '../components/ui'
 
 const LeaveApplications = () => {
     const [searchParams] = useSearchParams()
@@ -27,7 +19,7 @@ const LeaveApplications = () => {
     const [isLoading, setIsLoading] = useState(true)
     const [leaveInformation, setLeaveInformation] = useState(initialLeaveOverview)
 
-    const {updateHerobar} = useHerobar()
+    const { updateHerobar } = useHerobar()
 
     useEffect(() => {
         updateHerobar('Leave Applications')
@@ -38,7 +30,7 @@ const LeaveApplications = () => {
             fetchLeaveApplications()
         }
 
-        return () =>  updateHerobar("","",null)
+        return () => updateHerobar('', '', null)
     }, [])
 
     const fetchLeaveApplications = async () => {
@@ -56,7 +48,6 @@ const LeaveApplications = () => {
             const leaves = await leaveApplicationService.getAllApplicationsByUserId(userId)
             setApplications(leaves)
             setIsLoading(false)
-
         } catch (error) {
             throw new Error(error)
         }
@@ -70,133 +61,154 @@ const LeaveApplications = () => {
 
         toast.success(`Status is updated for application Id ${e.target.value}`)
         fetchLeaveApplications()
-
     }
 
     if (isLoading) {
         return <SpinnerComponent />
     }
 
-    const personalLeaveInformationTable = () => {
-        return <div className="card mb-6">
-            <CardHeaderComponent
-                title='OverView' />
-            <div className='card-content'>
-                <TableContainer component={Paper}>
-                    <Table
-                        // sx={{ minWidth: 650 }}
-                        size="small"
-                    >
-                        <TableHead>
-                            <TableRow>
-                                <TableCell align="left">Leave Type</TableCell>
-                                <TableCell align="right">Total Allowed Leave</TableCell>
-                                <TableCell align="right">Taken</TableCell>
-                                <TableCell align="right">Due</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            <TableRow
-                                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                            >
-                                <TableCell style={{ 'width': '4rem' }}>Annual Casual Leave</TableCell>
-                                <TableCell align="right" style={{ 'width': '2rem' }}>{leaveInformation.totalCasualLeave}</TableCell>
-                                <TableCell align="right" style={{ 'width': '2rem' }}>{leaveInformation.numberOfCasualLeavesTaken}</TableCell>
-                                <TableCell align="right" style={{ 'width': '2rem' }}>{leaveInformation.remainingCasualLeaves}</TableCell>
-                            </TableRow>
+    const overviewRows = [
+        {
+            id: 'casual',
+            type: 'Annual Casual Leave',
+            total: leaveInformation.totalCasualLeave,
+            taken: leaveInformation.numberOfCasualLeavesTaken,
+            due: leaveInformation.remainingCasualLeaves,
+        },
+        {
+            id: 'sick',
+            type: 'Sick Leave',
+            total: leaveInformation.totalSickLeave,
+            taken: leaveInformation.numberOfSickLeavesTaken,
+            due: leaveInformation.remainingSickLeaves,
+        },
+    ]
 
-                            <TableRow
-                                sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                            >
-                                <TableCell style={{ 'width': '2rem' }}>Sick Leave</TableCell>
-                                <TableCell align="right" style={{ 'width': '2rem' }}>{leaveInformation.totalSickLeave}</TableCell>
-                                <TableCell align="right" style={{ 'width': '2rem' }}>{leaveInformation.numberOfSickLeavesTaken}</TableCell>
-                                <TableCell align="right" style={{ 'width': '2rem' }}>{leaveInformation.remainingSickLeaves}</TableCell>
-                            </TableRow>
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-            </div>
-        </div>
-    }
+    const overviewColumns = [
+        { key: 'type', header: 'Leave Type', cellClassName: 'font-medium text-slate-900' },
+        { key: 'total', header: 'Total Allowed', align: 'right' },
+        { key: 'taken', header: 'Taken', align: 'right' },
+        { key: 'due', header: 'Due', align: 'right', cellClassName: 'font-semibold text-indigo-600' },
+    ]
 
     const actionButtons = (row) => {
-        if ( row.status == 'Pending') {
-            return <div className='button-container'>
-                <ApproveButton title='Approve' value={row.id} action={handleAction} />
-                <DeclineButton title='Decline' value={row.id} action={handleAction} />
-            </div>
-            
-        } else if(row.status != 'Deleted') {
-            return <div className='button-container'>
-                <DeleteButton title='Delete' value={row.id} action={handleAction}/>
-            </div>
+        if (row.status == 'Pending') {
+            return (
+                <div className="flex items-center gap-2 flex-wrap">
+                    <ApproveButton title="Approve" value={row.id} action={handleAction} />
+                    <DeclineButton title="Decline" value={row.id} action={handleAction} />
+                </div>
+            )
+        } else if (row.status != 'Deleted') {
+            return (
+                <div className="flex items-center gap-2 flex-wrap">
+                    <DeleteButton title="Delete" value={row.id} action={handleAction} />
+                </div>
+            )
         }
-
+        return null
     }
 
-    const leaveApplicationsTable = () => {
-        return <div className="card mb-6">
-            <CardHeaderComponent
-                title='Leave Applications' />
-            <div className='card-content'>
-                <TableContainer component={Paper} >
-                    <Table
-                        sx={{ minWidth: 650 }}
-                        size="small"
-                        aria-label="a dense table">
-                        <TableHead>
-                            <TableRow>
-                                <TableCell align="left">Id</TableCell>
-                                <TableCell align="left">Employee Name</TableCell>
-                                <TableCell align="right">Leave Type</TableCell>
-                                <TableCell align="right">Date</TableCell>
-                                <TableCell align="right"># of Days</TableCell>
-                                <TableCell align="right">Status</TableCell>
-                                {userId == null &&
-                                    <TableCell className='action-col'
-                                        align="left">Action
-                                    </TableCell>}
-
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {applications.map((row) => (
-                                <TableRow
-                                    key={row.id}
-                                    sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                                >
-                                    <TableCell component="th" scope="row" style={{ 'width': '2rem' }}>{row.id}</TableCell>
-                                    <TableCell align="left" style={{ 'width': '4rem' }}>{row.userDto.firstName} {row.userDto.lastName}</TableCell>
-                                    <TableCell align="right" style={{ 'width': '2rem' }}>{row.leaveType}</TableCell>
-                                    <TableCell align="right" style={{ 'width': '8rem' }}>{row.fromDate} - {row.toDate}</TableCell>
-                                    <TableCell align="right" style={{ 'width': '2rem' }}>{dateUtils.getDifference(row.fromDate, row.toDate)}</TableCell>
-                                    <TableCell align="right" style={{ 'width': '2rem' }}>{row.status}</TableCell>
-                                    {userId == null
-                                        && <TableCell align="left" style={{ 'width': '4rem' }}>
-                                            {actionButtons(row)}
-                                        </TableCell>}
-
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer >
-            </div>
-        </div>
-    }
+    const applicationColumns = [
+        { key: 'id', header: 'ID', cellClassName: 'w-16 font-medium text-slate-500' },
+        {
+            key: 'employee',
+            header: 'Employee Name',
+            cellClassName: 'font-medium text-slate-900',
+            render: (row) => `${row.userDto.firstName} ${row.userDto.lastName}`,
+        },
+        {
+            key: 'leaveType',
+            header: 'Leave Type',
+            render: (row) => <Badge tone="brand">{row.leaveType}</Badge>,
+        },
+        {
+            key: 'date',
+            header: 'Date Range',
+            align: 'right',
+            render: (row) => (
+                <span className="whitespace-nowrap">
+                    {row.fromDate} - {row.toDate}
+                </span>
+            ),
+        },
+        {
+            key: 'days',
+            header: 'Days',
+            align: 'right',
+            render: (row) => dateUtils.getDifference(row.fromDate, row.toDate),
+        },
+        {
+            key: 'status',
+            header: 'Status',
+            align: 'right',
+            render: (row) => <Badge dot>{row.status}</Badge>,
+        },
+        ...(userId == null
+            ? [
+                  {
+                      key: 'action',
+                      header: 'Action',
+                      align: 'right',
+                      render: (row) => (
+                          <div className="flex justify-end">{actionButtons(row)}</div>
+                      ),
+                  },
+              ]
+            : []),
+    ]
 
     return (
-        <div>
-            <ToastContainer hideProgressBar={true} />
-            <section className="section main-section">
-                {userId && personalLeaveInformationTable()}
-                {applications.length === 0
-                    ? <EmptyViewComponent message="No application available" />
-                    : leaveApplicationsTable()}
-            </section>
-        </div>
+        <PageContainer>
+            {userId && (
+                <Card>
+                    <CardHeaderComponent title="Leave Balance Overview" />
+                    <CardBody flush>
+                        <DataTable columns={overviewColumns} rows={overviewRows} />
+                    </CardBody>
+                </Card>
+            )}
 
+            {applications.length === 0 ? (
+                <EmptyViewComponent message="No application available" />
+            ) : (
+                <Card>
+                    <CardHeaderComponent
+                        title="Leave Applications"
+                        subtitle={`${applications.length} record${applications.length === 1 ? '' : 's'}`}
+                    />
+                    <CardBody flush>
+                        <DataTable
+                            columns={applicationColumns}
+                            rows={applications}
+                            renderMobileCard={(row) => (
+                                <div className="space-y-3">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-semibold text-slate-900 truncate">
+                                                {row.userDto.firstName} {row.userDto.lastName}
+                                            </p>
+                                            <p className="text-xs text-slate-500 mt-0.5">
+                                                {row.leaveType} · {dateUtils.getDifference(row.fromDate, row.toDate)} day(s)
+                                            </p>
+                                        </div>
+                                        <Badge dot>{row.status}</Badge>
+                                    </div>
+                                    <p className="text-xs text-slate-500">
+                                        {row.fromDate} - {row.toDate}
+                                    </p>
+                                    {userId == null && (
+                                        <div className="pt-2 border-t border-slate-100">
+                                            {actionButtons(row)}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        />
+                    </CardBody>
+                </Card>
+            )}
+        </PageContainer>
     )
 }
 

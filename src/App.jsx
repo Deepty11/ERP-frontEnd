@@ -1,8 +1,7 @@
-import React, { useEffect } from 'react'
+import React from 'react'
+import { Route, Routes } from 'react-router-dom'
+import { ToastContainer } from 'react-toastify'
 import './App.css'
-import './main.css'
-import '/node_modules/primeflex/primeflex.css'
-import { Route, Routes, useLocation } from 'react-router-dom'
 import AddTask from './pages/AddTask'
 import MainLayout from './layout/MainLayout'
 import Dashboard from './pages/Dashboard'
@@ -22,55 +21,46 @@ import ViewDesignationDetails from './pages/ViewDesignationDetails'
 import EditDesignationDetails from './pages/EditDesignationDetails'
 import EditUserDetails from './pages/EditUserDetails'
 import HerobarProvider from './components/HerobarProvider'
-import Herobar from './components/common_components/Herobar'
 import TaskDashboard from './pages/TaskDashboard'
 import EditTask from './pages/EditTask'
 
 function App() {
-  const location = useLocation();
-
-  useEffect(() => {
-    const root = document.getElementById('root');
-
-    if (root) {
-      if (location.pathname === '/login') {
-        console.log("login class")
-        root.classList.add('login-page');
-      } else {
-        root.classList.remove('login-page');
-      }
-    }
-  }, [location]);
-
   return (
-      <AuthProvider>
-        <HerobarProvider>
-          <Herobar />
-          <Routes>
-            <Route element={<PrivateRoutes />}>
-              < Route path='/' element={<MainLayout />}>
-                <Route path='/dashboard' element={<Dashboard />} />
-                <Route path='/add-task' element={<AddTask />} />
-                <Route path='/edit-task' element={<EditTask />} />
-                <Route path='/add-user' element={<AddUser />} />
-                <Route path='/addBook' element={<AddBook />} />
-                <Route path='/users' element={<UserList />} />
-                <Route path='/add-designation' element={<AddDesignation />} />
-                <Route path='/designations' element={<DesignationList />} />
-                <Route path='/leave/create-application' element={<AddLeaveApplication />} />
-                <Route path='/leave/applications' element={<LeaveApplications />} />
-                <Route path='/profile' element={<UserProfile />} />
-                <Route path='/user-details' element={<ViewUserDetails />} />
-                <Route path='/designation-details' element={<ViewDesignationDetails />} />
-                <Route path='/edit-designation' element={<EditDesignationDetails />} />
-                <Route path='/edit-user' element={<EditUserDetails />} />
-                <Route path='/task-dashboard' element={<TaskDashboard />} />
-              </Route>
+    <AuthProvider>
+      <HerobarProvider>
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+        />
+        <Routes>
+          <Route element={<PrivateRoutes />}>
+            <Route path="/" element={<MainLayout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/add-task" element={<AddTask />} />
+              <Route path="/edit-task" element={<EditTask />} />
+              <Route path="/add-user" element={<AddUser />} />
+              <Route path="/addBook" element={<AddBook />} />
+              <Route path="/users" element={<UserList />} />
+              <Route path="/add-designation" element={<AddDesignation />} />
+              <Route path="/designations" element={<DesignationList />} />
+              <Route path="/leave/create-application" element={<AddLeaveApplication />} />
+              <Route path="/leave/applications" element={<LeaveApplications />} />
+              <Route path="/profile" element={<UserProfile />} />
+              <Route path="/user-details" element={<ViewUserDetails />} />
+              <Route path="/designation-details" element={<ViewDesignationDetails />} />
+              <Route path="/edit-designation" element={<EditDesignationDetails />} />
+              <Route path="/edit-user" element={<EditUserDetails />} />
+              <Route path="/task-dashboard" element={<TaskDashboard />} />
             </Route>
-            <Route path="/login" element={<LoginPage />} />
-          </Routes>
-        </HerobarProvider>
-      </AuthProvider>
+          </Route>
+          <Route path="/login" element={<LoginPage />} />
+        </Routes>
+      </HerobarProvider>
+    </AuthProvider>
   )
 }
 

@@ -1,52 +1,51 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import TextField from '../form_components/TextField'
 import DateComponent from '../form_components/DateComponent'
 import DropdownComponent from '../form_components/DropdownComponent'
 import { genders, religions } from '../../data/UserData'
+import { DetailItem } from '../ui'
 
 const GeneralInfo = ({ userDetails, handleChange }) => {
     return (
-        <>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <TextField
-                title='First Name'
+                title="First Name"
                 value={userDetails?.firstName ?? ''}
-                name='firstName'
-                onChange={handleChange} />
+                name="firstName"
+                onChange={handleChange}
+            />
             <TextField
-                title='Last Name'
+                title="Last Name"
                 value={userDetails?.lastName ?? ''}
-                name='lastName'
-                onChange={handleChange} />
-
-            <div className='field'>
-                <label className='label'>Username</label>
+                name="lastName"
+                onChange={handleChange}
+            />
+            <div className="flex items-center rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
+                <DetailItem label="Username" value={userDetails?.username ?? 'N/A'} />
             </div>
-            <div className='field'>
-                <label>{userDetails?.username ?? "N/A"}</label>
-            </div>
-
             <DateComponent
-                title='Date of Birth'
+                title="Date of Birth"
                 value={userDetails?.birthDate ?? ''}
-                name='birthDate'
-                onChange={handleChange} />
+                name="birthDate"
+                onChange={handleChange}
+            />
             <DropdownComponent
-                title='Gender'
+                title="Gender"
                 options={genders}
-                name='gender'
+                name="gender"
                 value={userDetails?.gender ?? ''}
-                optionLabel='label'
+                optionLabel="label"
                 onChange={handleChange}
             />
             <DropdownComponent
-                title='Religion'
+                title="Religion"
                 options={religions}
-                name='religion'
+                name="religion"
                 value={userDetails?.religion ?? ''}
-                optionLabel='label'
+                optionLabel="label"
                 onChange={handleChange}
             />
-        </>
+        </div>
     )
 }
 

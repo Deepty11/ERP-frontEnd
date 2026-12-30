@@ -1,43 +1,41 @@
 import React, { useEffect, useState } from 'react'
 import { FaPen } from 'react-icons/fa'
 import { MultiSelect } from 'primereact/multiselect'
-import "primereact/resources/themes/saga-blue/theme.css"
-import 'primereact/resources/primereact.min.css';
 import DateComponent from '../components/form_components/DateComponent'
 import TextArea from '../components/form_components/TextArea'
 import TextField from '../components/form_components/TextField'
-import DropdownComponent from '../components/form_components/DropdownComponent';
-import FormButtonComponent from '../components/form_components/FormButtonComponent';
-import taskService from '../services/TaskService';
+import DropdownComponent from '../components/form_components/DropdownComponent'
+import FormButtonComponent from '../components/form_components/FormButtonComponent'
+import taskService from '../services/TaskService'
 import CardHeaderComponent from '../components/card/CardHeaderComponent'
 import { useHerobar } from '../components/HerobarProvider.jsx'
 import { statuses, priorities, initialTaskState } from '../data/TaskData.js'
-import TextFieldWithAddons from '../components/form_components/TextFieldWithAddons.jsx';
-import UserService from '../services/UserService.js';
-import { initialUserData } from '../data/UserData.js';
-import { toast, ToastContainer } from 'react-toastify';
-import { useSearchParams } from 'react-router-dom';
+import TextFieldWithAddons from '../components/form_components/TextFieldWithAddons.jsx'
+import UserService from '../services/UserService.js'
+import { toast } from 'react-toastify'
+import { useSearchParams } from 'react-router-dom'
+import { Card, CardBody, FieldWrapper, PageContainer } from '../components/ui'
 
 const AddTask = () => {
     const [searchParams] = useSearchParams()
     const taskId = searchParams.get('id')
-    
+
     const { updateHerobar } = useHerobar()
     const [users, setUsers] = useState([])
 
     useEffect(() => {
         updateHerobar(taskId ? 'Update Task' : 'Create New Task')
 
-        if(taskId) {
+        if (taskId) {
             getTaskById(taskId)
         }
 
         getAllUsers()
 
-        return () => updateHerobar("", "", null)
+        return () => updateHerobar('', '', null)
     }, [])
 
-    const getTaskById =  async () => {
+    const getTaskById = async () => {
         const taskDetails = await taskService.getTaskById(taskId)
         setTask(taskDetails)
     }
@@ -52,9 +50,9 @@ const AddTask = () => {
     const handleChange = (e) => {
         const { name, value } = e.target
 
-        if(name == 'taskAllowance') {
+        if (name == 'taskAllowance') {
             const doubleValue = parseFloat(value)
-            setTask({...task, [name]: !isNaN(doubleValue) ? doubleValue : 0})
+            setTask({ ...task, [name]: !isNaN(doubleValue) ? doubleValue : 0 })
         } else {
             setTask({ ...task, [name]: value })
         }
@@ -63,122 +61,118 @@ const AddTask = () => {
     const handleSubmit = async (e) => {
         e.preventDefault()
 
-        console.log("Handle Submission")
-        console.log("Task: ", task)
+        console.log('Handle Submission')
+        console.log('Task: ', task)
 
         try {
-            if(taskId) {
-                // upadate
+            if (taskId) {
+                // update
             } else {
-                let data = await taskService.createTask(task)
+                await taskService.createTask(task)
             }
-            
-            toast.success("Created task successfully")
+
+            toast.success('Created task successfully')
         } catch (error) {
-            toast.error("Error in creating new task")
+            toast.error('Error in creating new task')
         }
     }
 
     return (
-        <>
-            <ToastContainer hideProgressBar={true} />
-            <section className="section main-section">
-                <div className="card mb-6">
-                    <CardHeaderComponent
-                        title="Create a New Task"
-                        leftIcon={<FaPen />} />
-                    <div className="card-content">
-                        <form
-                            method='post'
-                            onSubmit={handleSubmit}>
-                            <TextField
-                                title='Title'
-                                value={task.title}
-                                name='title'
-                                onChange={handleChange} />
+        <PageContainer>
+            <Card>
+                <CardHeaderComponent
+                    title="Create a New Task"
+                    leftIcon={<FaPen size={14} />}
+                />
+                <CardBody>
+                    <form method="post" onSubmit={handleSubmit} className="space-y-5">
+                        <TextField
+                            title="Title"
+                            value={task.title}
+                            name="title"
+                            onChange={handleChange}
+                        />
 
-                            <TextArea
-                                title='Description'
-                                name='description'
-                                value={task.description}
-                                onChange={handleChange} />
+                        <TextArea
+                            title="Description"
+                            name="description"
+                            value={task.description}
+                            onChange={handleChange}
+                        />
 
-                            <hr />
-                            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-col-2 gap-2 ml-1'>
-                                <DateComponent
-                                    title='Start Date'
-                                    name='startDate'
-                                    value={task.startDate}
-                                    onChange={handleChange} />
+                        <hr className="ui-divider" />
 
-                                <DateComponent
-                                    title='Due Date'
-                                    name='dueDate'
-                                    value={task.dueDate}
-                                    onChange={handleChange} />
-                            </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <DateComponent
+                                title="Start Date"
+                                name="startDate"
+                                value={task.startDate}
+                                onChange={handleChange}
+                            />
 
-                            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-col-2 gap-2 ml-1'>
-                                <DropdownComponent
-                                    title="Reported By"
+                            <DateComponent
+                                title="Due Date"
+                                name="dueDate"
+                                value={task.dueDate}
+                                onChange={handleChange}
+                            />
+
+                            <DropdownComponent
+                                title="Reported By"
+                                options={users}
+                                name="reportedBy"
+                                value={task.reportedBy}
+                                onChange={handleChange}
+                                optionLabel="fullName"
+                            />
+
+                            <FieldWrapper label="Assignees">
+                                <MultiSelect
                                     options={users}
-                                    name="reportedBy"
-                                    value={task.reportedBy}
+                                    value={task.assignees}
                                     onChange={handleChange}
                                     optionLabel="fullName"
+                                    display="chip"
+                                    placeholder="Select assignees"
+                                    className="w-full"
+                                    name="assignees"
                                 />
+                            </FieldWrapper>
 
-                                <div className="field">
-                                    <label className="label">Assignees</label>
-                                    <div className="control">
-                                        <div className="field">
-                                            <MultiSelect
-                                                options={users}
-                                                value={task.assignees}
-                                                onChange={handleChange}
-                                                optionLabel='fullName'
-                                                display="chip"
-                                                placeholder='Select assignees'
-                                                className='p-dropdown'
-                                                name='assignees'
-                                                selected />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <DropdownComponent
+                                title="Priority"
+                                options={priorities}
+                                value={task.priority}
+                                name="priority"
+                                onChange={handleChange}
+                                optionLabel="label"
+                            />
 
-                            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-col-2 gap-2 ml-1'>
-                                <DropdownComponent
-                                    title="Priority"
-                                    options={priorities}
-                                    value={task.priority}
-                                    name="priority"
-                                    onChange={handleChange}
-                                    optionLabel="label"
-                                />
+                            <DropdownComponent
+                                title="Status"
+                                options={statuses}
+                                value={task.status}
+                                name="status"
+                                onChange={handleChange}
+                                optionLabel="label"
+                            />
 
-                                <DropdownComponent
-                                    title="Status"
-                                    options={statuses}
-                                    value={task.status}
-                                    name="status"
-                                    onChange={handleChange}
-                                    optionLabel="label"
-                                />
-                            </div>
                             <TextFieldWithAddons
-                                placeholder='Task Allowance'
-                                title='Task Allowance'
-                                name='taskAllowance'
+                                placeholder="Task Allowance"
+                                title="Task Allowance"
+                                name="taskAllowance"
                                 value={task.taskAllowance ?? 0.0}
-                                onChange={handleChange} />
+                                onChange={handleChange}
+                            />
+                        </div>
 
-                            <FormButtonComponent />
-                        </form>
-                    </div>
-                </div>
-            </section>
-        </>
+                        <hr className="ui-divider" />
+
+                        <FormButtonComponent />
+                    </form>
+                </CardBody>
+            </Card>
+        </PageContainer>
     )
 }
 

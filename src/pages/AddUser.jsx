@@ -7,13 +7,14 @@ import FormButtonComponent from '../components/form_components/FormButtonCompone
 import { genders, religions, roles, initialUserData, initialFormErrors, initialContactInfoData } from '../data/UserData'
 import userService from '../services/UserService'
 import CardHeaderComponent from '../components/card/CardHeaderComponent'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 import UserContactComponent from '../components/feature_components/UserContactComponent'
 import JobProfileComponent from '../components/feature_components/JobProfileComponent'
 import designationService from '../services/DesignationService'
 import SpinnerComponent from '../components/common_components/SpinnerComponent'
 import { initialJobProfileData } from '../data/JobProfileData'
 import { useHerobar } from '../components/HerobarProvider.jsx'
+import { Card, CardBody, PageContainer } from '../components/ui'
 
 const AddUser = () => {
     const [user, setUser] = useState(initialUserData)
@@ -23,7 +24,7 @@ const AddUser = () => {
     const [designations, setDesignations] = useState([])
     const [loading, setLoading] = useState(true)
 
-    const {updateHerobar} = useHerobar()
+    const { updateHerobar } = useHerobar()
 
     useEffect(() => {
         updateHerobar('Add New User')
@@ -31,7 +32,7 @@ const AddUser = () => {
             retreiveDesignations()
         }
 
-        return () =>  updateHerobar("","",null)
+        return () => updateHerobar('', '', null)
     }, [designations])
 
     const retreiveDesignations = () => {
@@ -39,10 +40,12 @@ const AddUser = () => {
             (designations) => {
                 setDesignations(designations)
                 setLoading(false)
-            }, (error) => {
-                console.log("Error: " + error)
+            },
+            (error) => {
+                console.log('Error: ' + error)
                 setLoading(false)
-            })
+            }
+        )
     }
 
     const handleChange = (e) => {
@@ -68,7 +71,6 @@ const AddUser = () => {
         } else {
             setJobProfileDto({ ...jobProfileDto, [name]: value })
         }
-
     }
 
     const setJobProfileDtoToUserData = () => {
@@ -88,43 +90,43 @@ const AddUser = () => {
         console.log(data)
 
         if (!data.firstName.trim()) {
-            errors.firstName = "First name is required"
+            errors.firstName = 'First name is required'
         }
 
         if (!data.lastName.trim()) {
-            errors.lastName = "Last name is required"
+            errors.lastName = 'Last name is required'
         }
 
         if (!data.username.trim()) {
-            errors.username = "Username is required"
+            errors.username = 'Username is required'
         }
 
         if (!data.password.trim()) {
-            errors.password = "Password is required"
+            errors.password = 'Password is required'
         }
 
         if (!data.gender.trim()) {
-            errors.gender = "Gender is required"
+            errors.gender = 'Gender is required'
         }
 
         if (!data.role.trim()) {
-            errors.role = "Role is required"
+            errors.role = 'Role is required'
         }
 
         if (!data.jobProfileDto.employeeId.trim()) {
-            errors.employeeId = "Employee Id is required"
+            errors.employeeId = 'Employee Id is required'
         }
 
         if (data.jobProfileDto.designationDto == null) {
-            errors.designationTitle = "Designation is required"
+            errors.designationTitle = 'Designation is required'
         }
 
         if (!data.jobProfileDto.employmentType.trim()) {
-            errors.employmentType = "Required"
+            errors.employmentType = 'Required'
         }
 
         if (!data.jobProfileDto.level.trim()) {
-            errors.level = "Required"
+            errors.level = 'Required'
         }
 
         return errors
@@ -139,10 +141,10 @@ const AddUser = () => {
 
     const createUser = async () => {
         try {
-            const res = await userService.createUser(user)
+            await userService.createUser(user)
             reset()
-            toast.success("Added user successfully!")
-        } catch(error) {
+            toast.success('Added user successfully!')
+        } catch (error) {
             console.log(error)
             toast.error("Soemthing's went wrong!")
         }
@@ -160,7 +162,7 @@ const AddUser = () => {
 
         if (Object.keys(errors).length === 0) {
             createUser()
-            console.log("submitted data: ", user)
+            console.log('submitted data: ', user)
         }
     }
 
@@ -169,53 +171,51 @@ const AddUser = () => {
     }
 
     return (
-        <div>
-            <ToastContainer hideProgressBar={true} />
-            <section className="section main-section">
-                <form
-                    method='post'
-                    onSubmit={submitForm}>
-                    <div className="card mb-6">
-                        <CardHeaderComponent
-                            title='Basic Information'
-                            leftIcon={<FaPen />} />
-                        <div className="card-content">
+        <PageContainer>
+            <form method="post" onSubmit={submitForm} className="space-y-6">
+                <Card>
+                    <CardHeaderComponent
+                        title="Basic Information"
+                        leftIcon={<FaPen size={14} />}
+                    />
+                    <CardBody>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <TextField
-                                title='First Name'
+                                title="First Name"
                                 value={user.firstName}
-                                name='firstName'
+                                name="firstName"
                                 onChange={handleChange}
-                                isRequired={true} />
-                            {formErrors.firstName
-                                && <p className='error-message'>{formErrors.firstName}</p>}
+                                isRequired={true}
+                                error={formErrors.firstName}
+                            />
 
                             <TextField
-                                title='Last Name'
+                                title="Last Name"
                                 value={user.lastName}
-                                name='lastName'
+                                name="lastName"
                                 onChange={handleChange}
-                                isRequired={true} />
-                            {formErrors.lastName
-                                && <p className='error-message'>{formErrors.lastName}</p>}
+                                isRequired={true}
+                                error={formErrors.lastName}
+                            />
 
                             <TextField
-                                title='Username'
+                                title="Username"
                                 value={user.username}
-                                name='username'
+                                name="username"
                                 onChange={handleChange}
-                                isRequired={true} />
-                            {formErrors.username
-                                && <p className='error-message'>{formErrors.username}</p>}
+                                isRequired={true}
+                                error={formErrors.username}
+                            />
 
                             <TextField
-                                type='password'
-                                title='Password'
+                                type="password"
+                                title="Password"
                                 value={user.password}
-                                name='password'
+                                name="password"
                                 onChange={handleChange}
-                                isRequired={true} />
-                            {formErrors.password
-                                && <p className='error-message'>{formErrors.password}</p>}
+                                isRequired={true}
+                                error={formErrors.password}
+                            />
 
                             <DropdownComponent
                                 title="Role"
@@ -225,15 +225,15 @@ const AddUser = () => {
                                 onChange={handleChange}
                                 optionLabel="label"
                                 isRequired={true}
+                                error={formErrors.role}
                             />
-                            {formErrors.role
-                                && <p className='error-message'>{formErrors.role}</p>}
 
                             <DateComponent
-                                title='Date of Birth'
-                                name='birthDate'
+                                title="Date of Birth"
+                                name="birthDate"
                                 value={user.birthDate}
-                                onChange={handleChange} />
+                                onChange={handleChange}
+                            />
 
                             <DropdownComponent
                                 title="Gender"
@@ -243,9 +243,8 @@ const AddUser = () => {
                                 onChange={handleChange}
                                 optionLabel="label"
                                 isRequired={true}
+                                error={formErrors.gender}
                             />
-                            {formErrors.gender
-                                && <p className='error-message'>{formErrors.gender}</p>}
 
                             <DropdownComponent
                                 title="Religion"
@@ -256,24 +255,24 @@ const AddUser = () => {
                                 optionLabel="label"
                             />
                         </div>
-                    </div>
+                    </CardBody>
+                </Card>
 
-                    <JobProfileComponent
-                        jobProfileDto={jobProfileDto}
-                        designationList={designations}
-                        handleChange={handleJobProfile}
-                        formErrors={formErrors} />
+                <JobProfileComponent
+                    jobProfileDto={jobProfileDto}
+                    designationList={designations}
+                    handleChange={handleJobProfile}
+                    formErrors={formErrors}
+                />
 
-                    <UserContactComponent
-                        contactInfoDto={contactInfoDto}
-                        handleContactInfo={handleContactInfo} />
+                <UserContactComponent
+                    contactInfoDto={contactInfoDto}
+                    handleContactInfo={handleContactInfo}
+                />
 
-                    <FormButtonComponent handleReset={(e) => {
-                        reset()
-                    }} />
-                </form >
-            </section >
-        </div>
+                <FormButtonComponent handleReset={() => reset()} />
+            </form>
+        </PageContainer>
     )
 }
 

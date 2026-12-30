@@ -10,7 +10,7 @@ import userService from '../services/UserService'
 import FormButtonComponent from '../components/form_components/FormButtonComponent'
 import SpinnerComponent from '../components/common_components/SpinnerComponent'
 import { initialContactInfoData, initialEmergencyContactInfoData, initialUserData } from '../data/UserData'
-import { ToastContainer, toast } from 'react-toastify'
+import { toast } from 'react-toastify'
 import EmergencyContactInfo from '../components/user_profile/EmergencyContactInfo'
 import { useHerobar } from '../components/HerobarProvider'
 import ProfileHeaderComponent from '../components/user_profile/ProfileHeaderComponent'
@@ -18,13 +18,14 @@ import UploadPictureForm from '../components/user_profile/UploadPictureForm'
 import { convertToBase64 } from '../utils/FileUtils'
 import UserService from '../services/UserService'
 import { Dialog } from 'primereact/dialog'
+import { Card, CardBody, PageContainer } from '../components/ui'
 
 const UserProfile = () => {
     const [searchParams] = useSearchParams()
     const userId = searchParams.get('id')
-    const [selectedView, setSelectedView] = useState("General Info")
-    const [userDetails, setUserDetails] = useState(initialUserData) // keeping it for reset
-    const [newUserDetails, setNewUserDetails] = useState(null) // for the updates
+    const [selectedView, setSelectedView] = useState('General Info')
+    const [userDetails, setUserDetails] = useState(initialUserData)
+    const [newUserDetails, setNewUserDetails] = useState(null)
 
     const [newContactInfoDto, setNewContactInfoDto] = useState(initialContactInfoData)
     const [newEmergencyContactInfoDto, setNewEmergencyContactInfoDto] = useState(initialEmergencyContactInfoData)
@@ -73,7 +74,7 @@ const UserProfile = () => {
             const base64Data = await convertToBase64(file)
             const dto = {
                 fileName: file.name,
-                data: base64Data
+                data: base64Data,
             }
 
             const response = await UserService.uploadProfilePicture(userId, dto)
@@ -82,15 +83,16 @@ const UserProfile = () => {
             setLoading(true)
             getUserDetails()
         } catch (error) {
-            console.log("Error occured: " + error)
-            alert("Error in uploading file")
+            console.log('Error occured: ' + error)
+            alert('Error in uploading file')
         }
     }
 
     useEffect(() => {
+        updateHerobar('My Profile')
         getUserDetails()
 
-        return () => updateHerobar("", "", null)
+        return () => updateHerobar('', '', null)
     }, [])
 
     if (loading) {
@@ -109,42 +111,44 @@ const UserProfile = () => {
     const infoView = () => {
         switch (selectedView) {
             case 'General Info':
-                return <GeneralInfo
-                    userDetails={newUserDetails}
-                    handleChange={handleGeneralInfoChange}
-                />
-
+                return (
+                    <GeneralInfo
+                        userDetails={newUserDetails}
+                        handleChange={handleGeneralInfoChange}
+                    />
+                )
             case 'Contact Info':
-                return <ContactInfo
-                    contactInfoDto={newContactInfoDto}
-                    handleChange={handleContactInfoChange} />
-
+                return (
+                    <ContactInfo
+                        contactInfoDto={newContactInfoDto}
+                        handleChange={handleContactInfoChange}
+                    />
+                )
             case 'Emergency Contact Info':
-                return <EmergencyContactInfo
-                    emergencyContactInfoDto={newEmergencyContactInfoDto}
-                    handleChange={handleEmergencyContactInfoChange} />
-
+                return (
+                    <EmergencyContactInfo
+                        emergencyContactInfoDto={newEmergencyContactInfoDto}
+                        handleChange={handleEmergencyContactInfoChange}
+                    />
+                )
             case 'Job Info':
-                return <JobInfo
-                    jobProfileDto={newUserDetails?.jobProfileDto} />
-
+                return <JobInfo jobProfileDto={newUserDetails?.jobProfileDto} />
             case 'Leave':
                 return <Leave userDetails={newUserDetails} />
-
             case 'Documents':
                 return <DocumentInfo userDetails={newUserDetails} />
+            default:
+                return null
         }
     }
 
     const showFormButtons = () => {
-        if (selectedView == 'General Info' ||
+        return (
+            selectedView == 'General Info' ||
             selectedView == 'Contact Info' ||
             selectedView == 'Emergency Contact Info' ||
-            selectedView == 'Document') {
-            return true
-        } else {
-            return false
-        }
+            selectedView == 'Document'
+        )
     }
 
     const infoButtonAction = (e) => {
@@ -162,10 +166,9 @@ const UserProfile = () => {
     const handleUpdate = async (e) => {
         e.preventDefault()
         setContactDetailsToUserDetails()
-        console.log("Update: ")
+        console.log('Update: ')
         console.log(newUserDetails)
         await updateUserDetails()
-
     }
 
     const updateUserDetails = async () => {
@@ -177,44 +180,46 @@ const UserProfile = () => {
         }
     }
 
-    const handleReset = (e) => {
+    const handleReset = () => {
         setNewUserDetails(userDetails)
         setNewContactInfoDto(userDetails.contactInfoDto)
     }
 
     return (
-        <div>
-            <ToastContainer hideProgressBar={true} />
-            <section className='section main-section'>
-                <div className="card">
-                    <div className="card-content">
-                        <ProfileHeaderComponent
-                            userDetails={userDetails}
-                            handleAction={(e) => setDialogVisible(true)} />
-                        <HorizontalButtonGroup
-                            items={profileButtons}
-                            onClickHandler={infoButtonAction} />
-                        <Dialog
-                            header="Upload Picture"
-                            visible={isDialogVisible}
-                            onHide={() => setDialogVisible(false)}>
-                            <UploadPictureForm
-                                onCancel={(e) => setDialogVisible(false)}
-                                handleChange={handleFileChange}
-                                handleSubmit={handleUploadProfilePicture} />
-                        </Dialog>
-                        <form
-                            onSubmit={handleUpdate}
-                            method='post'>
-                            <div key={selectedView}>{infoView()}</div>
-                            {showFormButtons() &&
-                                <FormButtonComponent
-                                    handleReset={handleReset} />}
-                        </form>
-                    </div>
-                </div>
-            </section >
-        </div>
+        <PageContainer>
+            <Card>
+                <CardBody>
+                    <ProfileHeaderComponent
+                        userDetails={userDetails}
+                        handleAction={() => setDialogVisible(true)}
+                    />
+                    <HorizontalButtonGroup
+                        items={profileButtons}
+                        onClickHandler={infoButtonAction}
+                    />
+                    <Dialog
+                        header="Upload Picture"
+                        visible={isDialogVisible}
+                        onHide={() => setDialogVisible(false)}
+                    >
+                        <UploadPictureForm
+                            onCancel={() => setDialogVisible(false)}
+                            handleChange={handleFileChange}
+                            handleSubmit={handleUploadProfilePicture}
+                        />
+                    </Dialog>
+                    <form onSubmit={handleUpdate} method="post" className="mt-6 space-y-6">
+                        <div key={selectedView}>{infoView()}</div>
+                        {showFormButtons() && (
+                            <>
+                                <hr className="ui-divider" />
+                                <FormButtonComponent handleReset={handleReset} />
+                            </>
+                        )}
+                    </form>
+                </CardBody>
+            </Card>
+        </PageContainer>
     )
 }
 

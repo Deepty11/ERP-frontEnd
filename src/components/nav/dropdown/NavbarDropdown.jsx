@@ -1,37 +1,46 @@
-import React, { useState } from "react"
-import NavbarDropdownBtn from "./NavbarDropdownBtn"
-import DropdownMenu from "./DropdownMenu"
-import { motion } from "framer-motion"
+import React, { useState } from 'react'
+import NavbarDropdownBtn from './NavbarDropdownBtn'
+import DropdownMenu from './DropdownMenu'
 
-const NavbarDropdown = (
-  {
+const NavbarDropdown = ({
     items,
     btnName,
     hasLastDivider,
     hasUserAvatar,
     isUserName,
-    handleAction }) => {
+    handleAction,
+}) => {
+    const [open, setOpen] = useState(false)
 
-  const [open, setOpen] = useState(false)
+    return (
+        <div className="relative">
+            <NavbarDropdownBtn
+                btnName={btnName}
+                onClickFunction={() => setOpen((prev) => !prev)}
+                hasUserAvatar={hasUserAvatar}
+                isUserName={isUserName}
+            />
 
-  return (
-    <>
-      <NavbarDropdownBtn
-        btnName={btnName}
-        onClickFunction={() => setOpen(open => !open)}
-        hasUserAvatar={hasUserAvatar}
-        isUserName={isUserName} />
-
-      {open && <DropdownMenu
-        isOpen={open}
-        menuItems={items}
-        handleAction = {(e) => {
-          setOpen(false)
-          handleAction(e)
-        }}
-        hasLastDivider={hasLastDivider} />}
-    </>
-  )
+            {open && (
+                <>
+                    <div
+                        className="fixed inset-0 z-10"
+                        onClick={() => setOpen(false)}
+                        aria-hidden="true"
+                    />
+                    <DropdownMenu
+                        isOpen={open}
+                        menuItems={items}
+                        handleAction={(e) => {
+                            setOpen(false)
+                            handleAction(e)
+                        }}
+                        hasLastDivider={hasLastDivider}
+                    />
+                </>
+            )}
+        </div>
+    )
 }
 
 export default NavbarDropdown

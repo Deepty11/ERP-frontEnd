@@ -1,18 +1,26 @@
 import React from 'react'
+import FieldWrapper from '../ui/FieldWrapper'
 
-const TextArea = ({title='', value='', name='', onChange}) => {
+const TextArea = ({
+    title = '',
+    value = '',
+    name = '',
+    onChange,
+    rows = 3,
+    isRequired = false,
+    error,
+}) => {
     return (
-        <div className="field">
-            <label className="label">{title}</label>
-            <div className="control">
-                <textarea
-                    className="textarea"
-                    placeholder={title}
-                    name={name}
-                    value={value}
-                    onChange={onChange} />
-            </div>
-        </div>
+        <FieldWrapper label={title} required={isRequired} error={error}>
+            <textarea
+                className="ui-input resize-y min-h-[88px]"
+                rows={rows}
+                placeholder={title}
+                name={name}
+                value={value}
+                onChange={onChange}
+            />
+        </FieldWrapper>
     )
 }
 

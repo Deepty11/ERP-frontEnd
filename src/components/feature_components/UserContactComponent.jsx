@@ -1,38 +1,43 @@
-import React, { useState } from 'react'
+import React from 'react'
+import { FaHome } from 'react-icons/fa'
 import CardHeaderComponent from '../card/CardHeaderComponent'
 import ContactTextField from '../form_components/ContactTextField'
 import TextArea from '../form_components/TextArea'
-import { initialContactInfoData } from '../../data/UserData'
-import { FaPen } from 'react-icons/fa'
+import { Card, CardBody } from '../ui'
 
 const UserContactComponent = ({ contactInfoDto, handleContactInfo }) => {
     return (
-        <div className="card mb-6">
+        <Card>
             <CardHeaderComponent
-                title='Contact Information'
-                leftIcon={<FaPen />} />
+                title="Contact Information"
+                leftIcon={<FaHome size={14} />}
+            />
+            <CardBody className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <ContactTextField
+                        title="Mobile"
+                        value={contactInfoDto.mobileNumber}
+                        name="mobileNumber"
+                        onChange={handleContactInfo}
+                    />
 
-            <div className="card-content">
-                <ContactTextField
-                    title='Mobile'
-                    value={contactInfoDto.mobileNumber}
-                    name='mobileNumber'
-                    onChange={handleContactInfo} />
-
-                <ContactTextField
-                    type='email'
-                    title='Email'
-                    value={contactInfoDto.email}
-                    name='email'
-                    onChange={handleContactInfo} />
+                    <ContactTextField
+                        type="email"
+                        title="Email"
+                        value={contactInfoDto.email}
+                        name="email"
+                        onChange={handleContactInfo}
+                    />
+                </div>
 
                 <TextArea
-                    title='Address'
-                    name='address'
+                    title="Address"
+                    name="address"
                     value={contactInfoDto.address}
-                    onChange={handleContactInfo} />
-            </div>
-        </div>
+                    onChange={handleContactInfo}
+                />
+            </CardBody>
+        </Card>
     )
 }
 
